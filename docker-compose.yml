@@ -1,0 +1,28 @@
+version: "3.8"
+
+services:
+  app:
+    build: .
+    container_name: build-tracker
+    platform: linux/amd64
+    depends_on:
+      - mysql
+    ports:
+      - "8080:8080"
+    environment:
+      DB_DSN: "user:pass@tcp(mysql:3306)/db?charset=utf8mb4&parseTime=True&loc=Local"
+
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db
+      MYSQL_USER: user
+      MYSQL_PASSWORD: pass
+    ports:
+      - "3306:3306"
+    command: --default-authentication-plugin=mysql_native_password
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
